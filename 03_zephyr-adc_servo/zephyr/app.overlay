@@ -1,0 +1,58 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	zephyr,user {
+		io-channels = <&adc2 0>;
+	};
+	buttons {
+		compatible = "gpio-keys";
+		button_left: button_left {
+			gpios = <&gpioa 2 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* D2 */
+		};
+		button_right: button_right {
+			gpios = <&gpioa 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>; /* D3 */
+		};
+	};
+	aliases {
+		button-left = &button_left;
+		button-right = &button_right;
+	};
+};
+
+&{/pwmleds} {
+	servo: servo {
+		pwms = <&pwm2 2 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+	};
+};
+
+&timers2 {
+	st,prescaler = <143>;
+	status = "okay";
+	pwm2: pwm {
+		pinctrl-0 = <&tim2_ch2_pa1>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};
+
+&adc1 {
+	status = "disabled";
+};
+
+&adc2 {
+	pinctrl-0 = <&adc2_in0_pa0>;
+	pinctrl-names = "default";
+	vref-mv = <3300>;
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 289)>;
+		zephyr,resolution = <12>;
+	};
+};

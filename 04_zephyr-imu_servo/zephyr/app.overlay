@@ -1,0 +1,26 @@
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/* The board DTS already defines imu0 on I2C2 (PB3/PB4). */
+&i2c2 {
+	status = "okay";
+};
+
+&lsm6ds3tr_c {
+	status = "okay";
+};
+
+&{/pwmleds} {
+	servo: servo {
+		pwms = <&pwm2 2 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+	};
+};
+
+&timers2 {
+	st,prescaler = <143>;
+	status = "okay";
+	pwm2: pwm {
+		pinctrl-0 = <&tim2_ch2_pa1>;
+		pinctrl-names = "default";
+		status = "okay";
+	};
+};
